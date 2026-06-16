@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ことば発見図鑑</title>
+    <style>
+        /* 🎨 アップしていただいた画像のデザイン・配色・様式を完全に再現 */
+        :root {
+            --primary-bg: #ffa500;
+            --main-container-bg: #fffbf0;
+            --text-color: #333;
+            --accent-orange: #ff9900;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--main-container-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: var(--primary-bg);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            position: relative;
+            font-weight: bold;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+        .pt-badge {
+            background: white;
+            color: var(--primary-bg);
+            padding: 4px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-top: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .login-container {
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .login-container h2 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: #444;
+        }
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+        .form-group select:focus, .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--accent-orange);
+            outline: none;
+            background-color: #fff;
+        }
+        .btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 0 #388e3c;
+            transition: all 0.1s;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .main-content {
+            flex: 1;
+            display: none;
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            box-sizing: border-box;
+            padding-bottom: 90px;
+        }
+        
+        /* 🗂️ 図鑑内蔵切り替えボタン（元の雰囲気を壊さないシンプルなデザイン） */
+        .sub-toggle-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .btn-toggle {
+            flex: 1;
+            background-color: #e0e0e0;
+            color: #555;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-toggle.active {
+            background-color: var(--accent-orange);
+            color: white;
+            box-shadow: 0 3px 0 #e65100;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* 元のきれいなカード枠線デザイン */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #eee;
+        }
+        .card h2 {
+            margin-top: 0;
+            color: var(--accent-orange);
+            font-size: 1.3rem;
+            border-bottom: 2px dashed #ffd59a;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+        
+        /* リストアイテムのデザイン */
+        .word-item {
+            background: #fff;
+            border-left: 5px solid var(--accent-orange);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .word-item.my-word {
+            border-left-color: #4caf50;
+            background-color: #fafffa;
+        }
+        .word-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .word-yomi {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: normal;
+        }
+        .word-meaning {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        .word-example {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #f5f5f5;
+            padding-top: 8px;
+        }
+        .btn-delete {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff5252;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* 日記カード */
+        .diary-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+        }
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #777;
+            margin-bottom: 8px;
+        }
+        .diary-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 0 0 8px 0;
+        }
+        .diary-text {
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+            margin: 0;
+        }
+        .teacher-comment {
+            margin-top: 12px;
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            border: 1px dashed var(--accent-orange);
+        }
+
+        /* ショップアイテム */
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #fffdf7;
+            border: 1px solid #ffe0b2;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .shop-item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .shop-item-price {
+            background: var(--accent-orange);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .btn-buy {
+            background-color: var(--accent-orange);
+            box-shadow: 0 4px 0 #e65100;
+            width: auto;
+            padding: 8px 20px;
+            font-size: 0.95rem;
+        }
+
+        /* 🗺️ 下部ナビゲーションバーを完全再現 */
+        .nav-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+            border-top: 1px solid #eee;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .nav-item.active {
+            color: var(--accent-orange);
+        }
+        .nav-item span {
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="header-title">言葉図鑑・毎日日記</h1>
+        <div id="user-display" style="display: none;">
+            <span id="login-user-name"></span> の図鑑 ✨<br>
+            <div class="pt-badge">いまのポイント: <span id="login-user-pt">0</span> PT</div>
+        </div>
+    </header>
+
+    <div class="login-container" id="login-screen">
+        <h2>ログイン</h2>
+        <div class="form-group">
+            <label>👤 名前を選択してください：</label>
+            <select id="login-name"><option>読み込み中...</option></select>
+        </div>
+        <div class="form-group">
+            <label>🔑 パスワード：</label>
+            <input type="password" id="login-pass" placeholder="パスワードを入力">
+        </div>
+        <button class="btn" onclick="attemptLogin()">ログインする</button>
+    </div>
+
+    <div class="main-content" id="app-screen">
+        
+        <div id="tab-dict" class="tab-content active">
+            
+            <div class="sub-toggle-container">
+                <button id="toggle-my" class="btn-toggle active" onclick="switchDictView('my')">📖 自分の言葉</button>
+                <button id="toggle-all" class="btn-toggle" onclick="switchDictView('all')">🌍 クラスの言葉</button>
+            </div>
+
+            <div class="card">
+                <h2>言葉を登録する</h2>
+                <div class="form-group"><label>📖 見つけた言葉</label><input type="text" id="w-word" placeholder="例：家路"></div>
+                <div class="form-group"><label>✏️ 読み方（50音順に並べるために使用します）</label><input type="text" id="w-yomi" placeholder="例：いえじ"></div>
+                <div class="form-group"><label>💡 言責・意味</label><input type="text" id="w-meaning" placeholder="例：家に帰る道のこと"></div>
+                <div class="form-group"><label>✏️ 使い方（例文）</label><textarea id="w-example" rows="2" placeholder="例：夕焼け空を見ながら、家路を急ぐ。"></textarea></div>
+                <button class="btn" onclick="submitWord()">図鑑に登録する</button>
+            </div>
+            
+            <div id="my-dict-section">
+                <div class="card">
+                    <h2>📖 自分の言葉リスト</h2>
+                    <div id="my-dictionary-list">読み込み中...</div>
+                </div>
+            </div>
+
+            <div id="all-dict-section" style="display: none;">
+                <div class="card">
+                    <h2>🌍 クラスの言葉リスト</h2>
+                    <div id="all-dictionary-list">読み込み中...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="tab-diary" class="tab-content">
+            <div class="card">
+                <h2>日記を書く</h2>
+                <div class="form-group"><label>日付</label><input type="text" id="d-date" readonly></div>
+                <div class="form-group"><label>タイトル</label><input type="text" id="d-title" placeholder="今日の日記"></div>
+                <div class="form-group"><label>本文</label><textarea id="d-text" rows="5" placeholder="新しく覚えた言葉を使うと先生からボーナスポイントがもらえるよ！"></textarea></div>
+                <button class="btn" style="background-color: var(--accent-orange); box-shadow: 0 4px 0 #e65100;" onclick="submitDiary()">日記を提出する</button>
+            </div>
+            <div class="card">
+                <h2>提出済みの履歴</h2>
+                <div id="diary-list">まだ日記履歴がありません。</div>
+            </div>
+        </div>
+
+        <div id="tab-shop" class="tab-content">
+            <div class="card">
+                <h2>ポイント交換所（ご褒美ショップ）</h2>
+                <p style="font-size: 0.85rem; color: red; font-weight: bold; margin-top: -10px; margin-bottom: 15px;">⚠️ 必ず先生に画面を見せながらボタンを押してね！</p>
+                <div id="shop-list-container">商品を読み込み中...</div>
+            </div>
+            <div class="card" style="border: 1px solid #e91e63;">
+                <h2>パスワード変更</h2>
+                <div class="form-group"><label>新しいパスワード</label><input type="password" id="new-password" placeholder="新しいパスワードを入力"></div>
+                <button class="btn" style="background-color: #e91e63; box-shadow: 0 4px 0 #ad1457;" onclick="submitPasswordChange()">変更を保存する</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-bar" id="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('dict', this)"><span>📖</span>図鑑</button>
+        <button class="nav-item" onclick="switchTab('diary', this)"><span>🖊️</span>日記</button>
+        <button class="nav-item" onclick="switchTab('shop', this)"><span>🏪</span>ショップ</button>
+    </div>
+
+    <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbw2eLUOhVcUw1fy-yU5yTV3_MFQM6gfU6DJNRdLOgP-S-HE7HGoNCGkOFGUKyfTxUpISw/exec";
+
+        let currentStudent = "";
+        let currentPoints = 0;
+
+        window.onload = function() {
+            // 今日の日付を設定
+            const today = new Date();
+            const y = today.getFullYear();
+            const m = String(today.getMonth() + 1).padStart(2, '0');
+            const d = String(today.getDate()).padStart(2, '0');
+            document.getElementById('d-date').value = `${y}/${m}/${d}`;
+
+            fetch(GAS_URL + "?get=students")
+                .then(res => res.json())
+                .then(data => {
+                    const select = document.getElementById('login-name');
+                    select.innerHTML = "";
+                    data.students.forEach(s => {
+                        let opt = document.createElement('option');
+                        opt.value = s.name; opt.innerText = s.name;
+                        select.appendChild(opt);
+                    });
+                }).catch(err => alert("初期データの読み込みに失敗しました。"));
+        };
+
+        function attemptLogin() {
+            const name = document.getElementById('login-name').value;
+            const pass = document.getElementById('login-pass').value;
+            if(!name || !pass) return alert("名前とパスワードを入力してください。");
+
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "login", student: name, password: pass }) })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === "success") {
+                        currentStudent = name;
+                        document.getElementById('login-user-name').innerText = name;
+                        document.getElementById('header-title').style.display = "none";
+                        document.getElementById('login-screen').style.display = "none";
+                        document.getElementById('app-screen').style.display = "block";
+                        document.getElementById('bottom-nav').style.display = "flex";
+                        document.getElementById('user-display').style.display = "block";
+                        refreshData();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+        }
+
+        function refreshData() {
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "get_data", student: "all_students" }) })
+                .then(res => res.json())
+                .then(data => {
+                    fetch(GAS_URL + "?get=students")
+                        .then(r => r.json())
+                        .then(sData => {
+                            let me = sData.students.find(s => s.name === currentStudent);
+                            if(me) {
+                                currentPoints = me.pts;
+                                document.getElementById('login-user-pt').innerText = currentPoints;
+                            }
+                        });
+
+                    data.words.sort((a, b) => {
+                        let yomiA = a.yomi || a.word;
+                        let yomiB = b.yomi || b.word;
+                        return String(yomiA).localeCompare(String(yomiB), 'ja');
+                    });
+
+                    const myDictList = document.getElementById('my-dictionary-list');
+                    const allDictList = document.getElementById('all-dictionary-list');
+                    
+                    myDictList.innerHTML = "";
+                    allDictList.innerHTML = "";
+
+                    let myWordCount = 0;
+
+                    data.words.forEach(w => {
+                        let isMe = (w.student === currentStudent);
+                        let yomiDisplay = w.yomi && w.yomi !== w.word ? `（${w.yomi}）` : "";
+                        
+                        if(isMe) {
+                            myWordCount++;
+                            myDictList.innerHTML += `
+                                <div class="word-item my-word">
+                                    <p class="word-title">🔍 <strong>${w.word}</strong> <span class="word-yomi">${yomiDisplay}</span></p>
+                                    <div class="word-meaning">${w.meaning}</div>
+                                    <div class="word-example"><strong>【使い方】</strong>${w.example}</div>
+                                    <button class="btn-delete" onclick="deleteWord('${w.word}', '${w.timestamp}')">削除</button>
+                                </div>`;
+                        }
+
+                        allDictList.innerHTML += `
+                            <div class="word-item">
+                                <p class="word-title">🔍 <strong>${w.word}</strong> <span class="word-yomi">${yomiDisplay}</span></p>
+                                <div class="word-meaning">${w.meaning}</div>
+                                <div class="word-example"><strong>【使い方】</strong>${w.example}</div>
+                            </div>`;
+                    });
+
+                    if(myWordCount === 0) {
+                        myDictList.innerHTML = "<p style='color:#888; text-align:center;'>登録された言葉がありません。</p>";
+                    }
+                    if(data.words.length === 0) {
+                        allDictList.innerHTML = "<p style='color:#888; text-align:center;'>クラスで登録された言葉がありません。</p>";
+                    }
+
+                    const diaryList = document.getElementById('diary-list');
+                    diaryList.innerHTML = "";
+                    let myDiaries = data.diaries.filter(d => d.student === currentStudent);
+                    
+                    if(myDiaries.length === 0) {
+                        diaryList.innerHTML = "<p style='color:#888; text-align:center;'>提出された履歴がありません。</p>";
+                    } else {
+                        myDiaries.reverse().forEach(d => {
+                            let bonusText = d.bonusPt > 0 ? ` <span style="color:#4caf50; font-weight:bold;">(🌟先生認定 +${d.bonusPt}pt!)</span>` : "";
+                            let commentText = d.comment ? `<div class="teacher-comment"><strong>👨‍🏫 先生からのコメント:</strong> ${d.comment}</div>` : "";
+                            diaryList.innerHTML += `
+                                <div class="diary-card">
+                                    <div class="diary-header"><span>📅 ${d.date}</span><span>🪙 ${window.Number(d.basePt) + window.Number(d.bonusPt)} PT獲得${bonusText}</span></div>
+                                    <p class="diary-title">${d.title}</p>
+                                    <p class="diary-text">${d.text}</p>
+                                    ${commentText}
+                                </div>`;
+                        });
+                    }
+
+                    const shopContainer = document.getElementById('shop-list-container');
+                    shopContainer.innerHTML = data.shopItems.length === 0 ? "<p style='color:#888; text-align:center;'>交換できる商品がありません。</p>" : "";
+                    data.shopItems.forEach(item => {
+                        shopContainer.innerHTML += `
+                            <div class="shop-item">
+                                <div class="shop-item-name">🎁 ${item.name}</div>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <span class="shop-item-price">${item.price}pt</span>
+                                    <button class="btn btn-buy" onclick="buyShopItem('${item.name}', ${item.price})">交換する</button>
+                                </div>
+                            </div>`;
+                    });
+                });
+        }
+
+        function switchDictView(viewType) {
+            const myBtn = document.getElementById('toggle-my');
+            const allBtn = document.getElementById('toggle-all');
+            const mySection = document.getElementById('my-dict-section');
+            const allSection = document.getElementById('all-dict-section');
+
+            if(viewType === 'my') {
+                myBtn.classList.add('active');
+                allBtn.classList.remove('active');
+                mySection.style.display = "block";
+                allSection.style.display = "none";
+            } else {
+                myBtn.classList.remove('active');
+                allBtn.classList.add('active');
+                mySection.style.display = "none";
+                allSection.style.display = "block";
+            }
+        }
+
+        function submitWord() {
+            const w = document.getElementById('w-word').value;
+            const y = document.getElementById('w-yomi').value;
+            const m = document.getElementById('w-meaning').value;
+            const e = document.getElementById('w-example').value;
+            if(!w || !y || !m || !e) return alert("すべての項目を入力してください。");
+
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "add_word", student: currentStudent, word: w, yomi: y, meaning: m, example: e }) })
+                .then(res => res.json())
+                .then(() => {
+                    alert("図鑑に登録しました。");
+                    document.getElementById('w-word').value = "";
+                    document.getElementById('w-yomi').value = "";
+                    document.getElementById('w-meaning').value = "";
+                    document.getElementById('w-example').value = "";
+                    refreshData();
+                });
+        }
+
+        function deleteWord(word, timestamp) {
+            if(!confirm(`「${word}」を図鑑から削除しますか？`)) return;
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "delete_word", student: currentStudent, word: word, timestamp: timestamp }) })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === "success") { alert("削除しました。"); refreshData(); }
+                });
+        }
+
+        function submitDiary() {
+            const t = document.getElementById('d-title').value;
+            const txt = document.getElementById('d-text').value;
+            if(!t || !txt) return alert("タイトルと本文を入力してください。");
+
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "add_diary", student: currentStudent, title: t, text: txt }) })
+                .then(res => res.json())
+                .then(data => {
+                    alert("日記を提出しました。");
+                    document.getElementById('d-title').value = "";
+                    document.getElementById('d-text').value = "";
+                    refreshData();
+                });
+        }
+
+        function buyShopItem(name, price) {
+            if(currentPoints < price) return alert("ポイントが足りません。");
+            if(!confirm(`「${name}」を ${price}pt で交換しますか？`)) return;
+
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "use_shop", student: currentStudent, itemName: name, price: price }) })
+                .then(res => res.json())
+                .then(() => {
+                    alert(`「${name}」の交換を申請しました。`);
+                    refreshData();
+                });
+        }
+
+        function submitPasswordChange() {
+            const newPass = document.getElementById('new-password').value;
+            if(!newPass || newPass.trim() === "") return alert("新しいパスワードを入力してください。");
+
+            fetch(GAS_URL, { method: "POST", body: JSON.stringify({ type: "change_password", student: currentStudent, newPassword: newPass }) })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === "success") {
+                        alert("パスワードを変更しました。");
+                        document.getElementById('new-password').value = "";
+                    } else {
+                        alert("パスワードの変更に失敗しました。");
+                    }
+                });
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
